@@ -16,12 +16,10 @@ app.post("/api/:action", async (req, res) => {
     password.length < 8 ||
     Buffer.byteLength(password) > 72
   )
-    return res
-      .status(400)
-      .json({
-        error:
-          "Use 3–20 letters, digits or underscores and a password of 8–72 bytes.",
-      });
+    return res.status(400).json({
+      error:
+        "Use 3–20 letters, digits or underscores and a password of 8–72 bytes.",
+    });
   const user = name.toLowerCase();
   if (req.params.action === "register") {
     if (!(await db.add("accounts", user, await bcrypt.hash(password, 12))))
@@ -66,7 +64,12 @@ function enqueue(room, task) {
   );
 }
 wss.on("connection", (s, req) => {
-  if (req.headers.origin && req.headers.origin !== "http://" + req.headers.host)
+  if (
+    req.headers.origin &&
+    !["https://" + req.headers.host, "http://" + req.headers.host].includes(
+      req.headers.origin,
+    )
+  )
     return s.close(1008);
   let timeout = setTimeout(() => s.close(4001), 5000);
   s.on("error", () => s.terminate());
@@ -75,6 +78,14 @@ wss.on("connection", (s, req) => {
     if (s.room) presence(s.room);
   });
   s.on("message", (raw) => {
+    if (process.env.PUBLIC_DEMO) {
+      const now = Date.now();
+      if (!s.windowStart || now - s.windowStart > 10000) {
+        s.windowStart = now;
+        s.frames = 0;
+      }
+      if (++s.frames > 160) return s.close(1008);
+    }
     let frame;
     try {
       frame = JSON.parse(raw);

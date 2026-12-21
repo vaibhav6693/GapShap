@@ -60,7 +60,11 @@ function App() {
       retry,
       timer;
     function connect() {
-      const ws = new WebSocket("ws://" + location.host + "/chat");
+      const ws = new WebSocket(
+        (location.protocol === "https:" ? "wss://" : "ws://") +
+          location.host +
+          "/chat",
+      );
       socket.current = ws;
       ws.onopen = () => ws.send(JSON.stringify({ token: session.token, room }));
       ws.onclose = (e) => {
@@ -137,6 +141,12 @@ function App() {
         </div>
         <section>
           <form onSubmit={login}>
+            {PUBLIC_DEMO && (
+              <small>
+                Public demo · Use a throwaway password. Everyone in a channel
+                can read its history. Data can reset.
+              </small>
+            )}
             <h2>{register ? "Create your account" : "Welcome back"}</h2>
             <label>
               Username

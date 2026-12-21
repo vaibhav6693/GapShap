@@ -25,3 +25,7 @@ A per-room promise queue serializes history loading with writes. Each message is
 ## Scope
 
 Local demo with shared public channels. The Java client targets the default local port. The current adapter reads full channel history before slicing. For a larger service, index room and timestamp, paginate history and add a shared event broker. Before hosting externally add TLS/WSS, rate limits, access controls and a hardened session strategy.
+
+## Hosted demo
+
+The container uses ephemeral storage and shared public channels. Use disposable credentials and fictional messages. Data may reset on redeploy. The hosted React client selects WSS over HTTPS.
