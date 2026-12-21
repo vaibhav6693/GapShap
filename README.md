@@ -2,7 +2,31 @@
 
 Real-time channel chat with React, Express, WebSockets, JWT and bcrypt. Includes an optional Java terminal client for inspecting the same protocol as the browser.
 
+**[Live demo ↗](https://gapshap-production.up.railway.app)** &nbsp; · &nbsp; [Run locally](#run-locally) &nbsp; · &nbsp; [Test runs](https://github.com/vaibhav6693/GapShap/actions/workflows/test.yml)
+
+Open two browser windows with separate test accounts. Send a message in **lounge**, then reload the receiver to check history. Channels are public. Use fictional messages and disposable passwords.
+
 ![Two accounts exchanging live messages](preview.jpg)
+
+## How a message reaches the room
+
+```mermaid
+sequenceDiagram
+    participant A as Sender
+    participant S as Express and WebSocket server
+    participant DB as Message store
+    participant B as Room members
+    A->>S: Authenticate with JWT and join
+    S->>DB: Read room history
+    DB-->>S: Saved messages
+    S-->>A: Latest 100 messages
+    A->>S: Send text
+    S->>DB: Save with server identity and timestamp
+    DB-->>S: Write complete
+    S-->>B: Broadcast to connected members
+```
+
+**Read the code** · [React client](app.jsx) · [Room queue and authentication](server.js) · [Java client](Chat.java) · [Integration tests](api.test.js)
 
 ## Run locally
 
@@ -24,7 +48,7 @@ A per-room promise queue serializes history loading with writes. Each message is
 
 ## Scope
 
-Local demo with shared public channels. The Java client targets the default local port. The current adapter reads full channel history before slicing. For a larger service, index room and timestamp, paginate history and add a shared event broker. Before hosting externally add TLS/WSS, rate limits, access controls and a hardened session strategy.
+Local demo with shared public channels. The Java client targets the default local port. The current adapter reads full channel history before slicing. For a larger service, index room and timestamp, paginate history and add a shared event broker. A production deployment would also need private channel access controls, WebSocket rate limits and durable sessions.
 
 ## Hosted demo
 
